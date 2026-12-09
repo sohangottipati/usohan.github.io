@@ -7,6 +7,7 @@ import { cloneQuad, moveQuad } from './geometry';
 import SettingsForm from './SettingsForm';
 import { linkedScenes, newId, selectedLayer, useEditor } from './store';
 import { addLayerToScene, deleteLayerEverywhere, ScenesSection, unlinkLayer } from './Scenes';
+import { DEMO_WIDGETS } from './demo';
 import css from './editor.module.css';
 
 // ---------- layer operations ----------
@@ -141,7 +142,9 @@ export function LayerPanel() {
       <section className={css.section}>
         <h3 className={css.h3}>Add layer</h3>
         <div className={css.addGrid}>
-          {listWidgets().map((w) => (
+          {listWidgets()
+            .filter((w) => !useEditor.getState().demo || DEMO_WIDGETS.indexOf(w.type) >= 0)
+            .map((w) => (
             <button key={w.type} className={css.addBtn} title={w.description} onClick={() => addLayer(w.type)} disabled={mode !== 'layers'}>
               {w.name}
             </button>
@@ -353,6 +356,15 @@ function CanvasPanel({ project, displayKey, onRotateKey }: { project: Project; d
   const [copied, setCopied] = useState(false);
   return (
     <aside className={css.right}>
+      {st.demo ? (
+        <section className={css.section}>
+          <h3 className={css.h3}>Display</h3>
+          <p className={css.help}>
+            On the real wall, the projector opens a display link and mirrors every edit live. In this demo, the preview is the
+            projector. Changes are saved in this browser only.
+          </p>
+        </section>
+      ) : (
       <section className={css.section}>
         <h3 className={css.h3}>Display</h3>
         <p className={css.help}>Open this link in the projector&apos;s browser. Press OK on the remote to go fullscreen.</p>
@@ -378,6 +390,7 @@ function CanvasPanel({ project, displayKey, onRotateKey }: { project: Project; d
           </button>
         </div>
       </section>
+      )}
       <section className={css.section}>
         <h3 className={css.h3}>Canvas</h3>
         <p className={css.help}>Logical size of the projected image. The projector scales it to fit and keeps the aspect ratio.</p>

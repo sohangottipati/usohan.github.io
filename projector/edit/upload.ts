@@ -1,6 +1,8 @@
 // Image uploads: shrink in the browser, then store via the wall API.
 
 import { apiBase } from '../shared/client';
+import { blobToDataUrl } from './demo';
+import { useEditor } from './store';
 
 /** Durable Object values are capped at 2 MB; stay safely under. */
 export const MAX_UPLOAD_BYTES = 1.8 * 1024 * 1024;
@@ -58,6 +60,7 @@ export async function prepareImage(file: File): Promise<Blob> {
 /** Uploads an image and returns its public URL. */
 export async function uploadImage(file: File): Promise<string> {
   const blob = await prepareImage(file);
+  if (useEditor.getState().demo) return blobToDataUrl(blob);
   const res = await fetch(apiBase() + '/api/media', {
     method: 'POST',
     credentials: 'include',

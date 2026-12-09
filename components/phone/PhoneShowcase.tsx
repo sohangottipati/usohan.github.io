@@ -187,9 +187,9 @@ export function PhoneShowcase() {
         </div>
 
         <div ref={capLRef} className={`${s.caption} ${s.captionLeft}`} aria-hidden>
-          <div className={s.stat}>1</div>
-          <div className={s.statLabel}>app live</div>
           <div className={s.stat}>2</div>
+          <div className={s.statLabel}>projects live</div>
+          <div className={s.stat}>1</div>
           <div className={s.statLabel}>more on the way</div>
         </div>
 
@@ -299,7 +299,7 @@ export function PhoneShowcase() {
           <div className={s.eyebrow}>Projects</div>
           <h2 className={`${s.capTitle} font-serif`}>Tap an app to try it.</h2>
           <p className={s.capBody}>
-            Tap a project on the phone to open its live demo. Studispot is up first, with more on the way.
+            Tap a project on the phone to open its live demo: Studispot and my projector wall, with more on the way.
           </p>
         </div>
 
