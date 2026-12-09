@@ -27,6 +27,21 @@ export const PHONE_PROJECTS: PhoneProject[] = [
       </svg>
     ),
   },
-  { id: 'soon-1', soon: true, name: 'Coming soon', tagline: 'Next project in the works.' },
+  {
+    id: 'projector',
+    name: 'Projector wall',
+    tagline: 'Projection-map my room: drag, warp and pin live widgets onto real objects on the wall.',
+    meta: 'Next.js · Cloudflare',
+    demo: '/projector/demo',
+    icon: (
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden>
+        {/* projector body + lens, throwing a warped quad of light */}
+        <path d="M14 9.5 27 6v18l-13-3.5z" fill="#fff" opacity=".35" />
+        <rect x="3" y="10" width="13" height="10" rx="2.5" fill="#fff" />
+        <circle cx="12" cy="15" r="2.6" fill="#1877ae" />
+        <circle cx="6.5" cy="13" r="1" fill="#1877ae" />
+      </svg>
+    ),
+  },
   { id: 'soon-2', soon: true, name: 'Coming soon', tagline: 'Another one on the way.' },
 ];

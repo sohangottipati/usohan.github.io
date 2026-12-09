@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiBase, WallSocket } from '../shared/client';
 import { api } from './api';
+import { resetDemo, startDemo } from './demo';
 import { setServerTime } from '../shared/live';
 import type { CommandResult, Project, ServerMessage } from '../shared/types';
 import CommandsPanel from './CommandsPanel';
@@ -16,10 +17,14 @@ import css from './editor.module.css';
 
 const SEND_INTERVAL_MS = 40;
 
-export default function Editor() {
+export default function Editor({ demo = false }: { demo?: boolean }) {
   const authed = useEditor((s) => s.authed);
 
   useEffect(() => {
+    if (demo) {
+      useEditor.getState().set({ demo: true, authed: 'yes' });
+      return;
+    }
     api('/api/me')
       .then((d) => useEditor.getState().set({ authed: d.authed ? 'yes' : 'no' }))
       .catch((e) =>
@@ -32,7 +37,7 @@ export default function Editor() {
               : ''),
         }),
       );
-  }, []);
+  }, [demo]);
 
   return (
     <div className={css.root}>
@@ -86,6 +91,8 @@ function Workspace() {
 
   // ---------- socket + throttled project sending ----------
   useEffect(() => {
+    // Demo: no socket, no API. The project lives in this browser.
+    if (useEditor.getState().demo) return startDemo();
     let pending: Project | null = null;
     const pendingCommands = new Map<string, (r: CommandResult) => void>();
     let timer: any = null;
@@ -185,6 +192,7 @@ function Workspace() {
   // Coming back from Spotify's or Google's login page: show the result and the Integrations panel.
   useEffect(() => {
     const q = new URLSearchParams(location.search);
+    if (useEditor.getState().demo) return;
     const service = q.get('spotify') ? 'spotify' : q.get('google') ? 'google' : '';
     if (!service) return;
     const result = q.get(service);
@@ -241,14 +249,19 @@ function Toolbar() {
   const canUndo = useEditor((s) => s.past.length > 0);
   const canRedo = useEditor((s) => s.future.length > 0);
   const panel = useEditor((s) => s.panel);
+  const demo = useEditor((s) => s.demo);
   const st = useEditor.getState();
   const cal = live.calibration;
 
   return (
     <header className={css.toolbar}>
       <span className={css.brand}>wall</span>
-      <span className={css.status} data-status={status} title={status === 'open' ? 'Live: changes go straight to the projector' : status}>
-        {status === 'open' ? 'live' : status}
+      <span
+        className={css.status}
+        data-status={status}
+        title={demo ? 'Demo: changes stay in this browser' : status === 'open' ? 'Live: changes go straight to the projector' : status}
+      >
+        {demo ? 'demo' : status === 'open' ? 'live' : status}
       </span>
       <div className={css.group}>
         <Toggle on={mode === 'layers'} onClick={() => st.set({ mode: 'layers', selectedCorner: null })}>Layers</Toggle>
@@ -284,6 +297,8 @@ function Toolbar() {
         >
           Blackout
         </Toggle>
+        {!demo && (
+        <>
         <Toggle on={panel === 'commands'} onClick={() => st.set({ panel: panel === 'commands' ? 'props' : 'commands' })} title="Voice / command API, timer, log">
           Commands
         </Toggle>
@@ -293,15 +308,33 @@ function Toolbar() {
         <Toggle on={panel === 'jarvis'} onClick={() => st.set({ panel: panel === 'jarvis' ? 'props' : 'jarvis' })} title="The wall's assistant: brain, voice, briefing">
           Jarvis
         </Toggle>
+        </>
+        )}
       </div>
       <div className={css.spacer} />
-      <button
-        onClick={() =>
-          api('/api/logout', { method: 'POST', body: '{}' }).finally(() => location.reload())
-        }
-      >
-        Sign out
-      </button>
+      {demo ? (
+        <>
+          <button
+            onClick={() => {
+              if (confirm('Start over with the sample scene?')) resetDemo();
+            }}
+            title="Throw away your changes and reload the sample scene"
+          >
+            Reset
+          </button>
+          <a className={css.demoLink} href="/">
+            sohan.website
+          </a>
+        </>
+      ) : (
+        <button
+          onClick={() =>
+            api('/api/logout', { method: 'POST', body: '{}' }).finally(() => location.reload())
+          }
+        >
+          Sign out
+        </button>
+      )}
     </header>
   );
 }

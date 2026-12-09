@@ -132,6 +132,14 @@
   background: #3a2a10;
   color: #ffc46b;
 }
+.demoLink {
+  color: var(--e-sub);
+  text-decoration: none;
+  font-size: 12px;
+}
+.demoLink:hover {
+  color: var(--e-ink);
+}
 .status[data-status='open'] {
   background: #0f2e1f;
   color: #4ee08f;

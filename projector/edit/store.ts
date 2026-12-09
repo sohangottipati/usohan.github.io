@@ -35,6 +35,8 @@ export interface CommitOptions {
 }
 
 interface EditorState {
+  /** Public demo at /projector/demo: local only, no wall API. */
+  demo: boolean;
   authed: 'unknown' | 'yes' | 'no';
   status: SocketStatus;
   project: Project | null;
@@ -70,6 +72,7 @@ interface EditorState {
 }
 
 export const useEditor = create<EditorState>((set, get) => ({
+  demo: false,
   authed: 'unknown',
   status: 'closed',
   project: null,
