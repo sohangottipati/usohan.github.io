@@ -299,7 +299,7 @@ export function PhoneShowcase() {
           <div className={s.eyebrow}>Projects</div>
           <h2 className={`${s.capTitle} font-serif`}>Tap an app to try it.</h2>
           <p className={s.capBody}>
-            Tap a project on the phone to open its live demo: Studispot and my projector wall, with more on the way.
+            Tap a project on the phone to open its live demo: Studispot, my projector wall and Phone Deck.
           </p>
         </div>
 

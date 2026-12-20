@@ -3,11 +3,12 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "dev": "npm run build:display && (node projector/display/build.mjs --watch & next dev)",
-    "build": "npm run build:display && next build",
+    "dev": "npm run build:display && npm run build:deck && (node projector/display/build.mjs --watch & next dev)",
+    "build": "npm run build:display && npm run build:deck && next build",
     "build:display": "node projector/display/build.mjs",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "build:deck": "node deck/build.mjs"
   },
   "dependencies": {
     "gsap": "^3.12.5",

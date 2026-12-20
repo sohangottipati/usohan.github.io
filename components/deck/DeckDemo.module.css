@@ -1,0 +1,552 @@
+.demo {
+  display: flex;
+  gap: 36px;
+  align-items: center;
+  text-transform: none;
+}
+
+@media (max-width: 860px) {
+  .demo {
+    flex-direction: column-reverse;
+    gap: 28px;
+  }
+}
+
+/* ---------- phone (an LG-H345-ish slab) ---------- */
+.phoneCol {
+  flex: none;
+  text-align: center;
+}
+
+.phone {
+  width: 292px;
+  padding: 34px 11px 10px;
+  border-radius: 34px;
+  background: linear-gradient(160deg, #2a2d33, #0c0d10 60%);
+  box-shadow:
+    0 30px 60px -20px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 2px #3a3e46,
+    inset 0 0 0 5px #111;
+  position: relative;
+}
+
+.speaker {
+  position: absolute;
+  top: 15px;
+  left: 50%;
+  width: 54px;
+  height: 5px;
+  margin-left: -27px;
+  border-radius: 3px;
+  background: #050506;
+}
+
+.screen {
+  display: block;
+  width: 270px;
+  height: 450px;
+  border: 0;
+  border-radius: 4px;
+  background: #0b0d10;
+}
+
+.lgBar {
+  display: flex;
+  justify-content: space-around;
+  color: #6b7280;
+  font-size: 14px;
+  padding: 7px 40px 2px;
+}
+
+.phoneCap,
+.pcCap {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--sub);
+}
+
+/* ---------- monitor ---------- */
+.pcCol {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  text-align: center;
+}
+
+.monitor {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 10px solid #14171c;
+  background: radial-gradient(120% 90% at 20% 10%, #2b4f7a 0%, #172238 45%, #0b0f18 100%);
+  box-shadow: 0 30px 60px -25px rgba(0, 0, 0, 0.6);
+  font-family: 'Segoe UI', var(--font-instrument), system-ui, sans-serif;
+  text-align: left;
+  color: #e8edf2;
+}
+
+.stand {
+  width: 120px;
+  height: 18px;
+  margin: 0 auto;
+  background: linear-gradient(#1b1f25, #0f1115);
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+}
+
+.desk {
+  position: absolute;
+  inset: 0 0 34px 0;
+  overflow: hidden;
+}
+
+.emptyDesk {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.18);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+/* windows */
+.win {
+  position: absolute;
+  width: min(68%, 420px);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #1b2028;
+  border: 1px solid #2c333d;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  animation: winIn 0.22s cubic-bezier(0.23, 1, 0.32, 1);
+  opacity: 0.88;
+}
+
+.focused {
+  opacity: 1;
+  border-color: #3d4756;
+}
+
+@keyframes winIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+}
+
+.winBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #141820;
+  color: #cfd6de;
+}
+
+.winDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.winX {
+  margin-left: auto;
+  width: 28px;
+  height: 22px;
+  border-radius: 6px;
+  color: #9aa4b0;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.winX:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+
+.winBody {
+  padding: 14px;
+  font-size: 13px;
+  min-height: 120px;
+}
+
+/* app bodies */
+.spotify {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.art {
+  width: 88px;
+  height: 88px;
+  border-radius: 8px;
+  flex: none;
+  transition: background 0.3s;
+}
+
+.trackT {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.trackA {
+  color: #9aa4b0;
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.progress {
+  width: 160px;
+  max-width: 100%;
+  height: 4px;
+  border-radius: 2px;
+  background: #333b46;
+  margin: 10px 0 6px;
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  width: 30%;
+  background: #1db954;
+}
+
+.playingBar {
+  animation: prog 12s linear infinite;
+}
+
+@keyframes prog {
+  from {
+    width: 5%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.discord .chan {
+  font-weight: 700;
+  color: #9aa4b0;
+  margin-bottom: 8px;
+}
+
+.msg {
+  margin-bottom: 4px;
+  color: #d5dae0;
+}
+
+.msg b {
+  color: #8ea1ff;
+  margin-right: 4px;
+}
+
+.input {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #11151b;
+  min-height: 34px;
+}
+
+.ph {
+  color: #5d6773;
+}
+
+.caret {
+  display: inline-block;
+  width: 2px;
+  height: 14px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  background: #e8edf2;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.voice {
+  margin-top: 8px;
+  font-size: 11px;
+  color: #9aa4b0;
+}
+
+.yt .ytVid {
+  aspect-ratio: 16 / 8;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #3a0d0d, #111);
+  font-size: 26px;
+  color: #fff;
+}
+
+.ytT {
+  margin-top: 8px;
+  font-weight: 600;
+}
+
+.calcOut {
+  text-align: right;
+  font-size: 26px;
+  font-weight: 300;
+  padding: 0 4px 8px;
+}
+
+.calcKeys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+
+.calcKeys span {
+  text-align: center;
+  padding: 5px 0;
+  border-radius: 5px;
+  background: #262d37;
+  font-size: 12px;
+}
+
+.tmRow {
+  display: flex;
+  justify-content: space-between;
+  padding: 5px 0;
+  border-bottom: 1px solid #262d37;
+  font-size: 12px;
+}
+
+.claudeHi {
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 17px;
+  color: #f2d3c4;
+  margin: 6px 0 14px;
+}
+
+.claudeBox {
+  border: 1px solid #3a4250;
+  border-radius: 10px;
+  padding: 10px;
+  color: #6b7480;
+}
+
+.files div {
+  padding: 4px 0;
+  font-size: 12px;
+}
+
+/* overlays */
+.hud {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: rgba(20, 24, 31, 0.92);
+  border: 1px solid #2c333d;
+  font-size: 13px;
+  transform: translate(-50%, -70px);
+  transition: transform 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+  z-index: 50;
+}
+
+.hud.on {
+  transform: translate(-50%, 0);
+}
+
+.hudBar {
+  width: 110px;
+  height: 4px;
+  border-radius: 2px;
+  background: #333b46;
+  overflow: hidden;
+}
+
+.hudBar i {
+  display: block;
+  height: 100%;
+  background: #5ac0f2;
+  transition: width 0.2s;
+}
+
+.toasts {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-end;
+  z-index: 60;
+}
+
+.toast {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 170px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(20, 24, 31, 0.95);
+  border: 1px solid #2c333d;
+  border-left: 3px solid #3d8bfd;
+  font-size: 12px;
+  animation: toastIn 0.25s cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.toast code {
+  color: #8db8ff;
+  font-size: 11px;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+}
+
+.snip {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 70;
+  animation: flash 0.9s ease-out;
+}
+
+.snipBox {
+  position: absolute;
+  left: 30%;
+  top: 25%;
+  width: 36%;
+  height: 40%;
+  border: 2px dashed #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+@keyframes flash {
+  0% {
+    background: rgba(255, 255, 255, 0.9);
+  }
+  20% {
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* taskbar */
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  background: rgba(12, 15, 20, 0.92);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  font-size: 11px;
+}
+
+.start {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: conic-gradient(#3d8bfd, #2fbf71, #e05a4b, #9b59b6, #3d8bfd);
+}
+
+.tbApp {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  animation: winIn 0.2s ease-out;
+}
+
+.tbSpace {
+  flex: 1;
+}
+
+.tbNow {
+  color: #8be0a9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 30%;
+}
+
+.tbIcon {
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #cfd6de;
+  white-space: nowrap;
+}
+
+.tbIcon.bad {
+  background: rgba(229, 72, 77, 0.2);
+  color: #ff9a9d;
+}
+
+.tbClock {
+  color: #cfd6de;
+  margin-left: 4px;
+}
+
+@media (max-width: 560px) {
+  .tbNow,
+  .tbIcon:not(.bad) {
+    display: none;
+  }
+  .winBody {
+    padding: 10px;
+    min-height: 0;
+  }
+  .art {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.lock {
+  position: absolute;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  background: radial-gradient(circle at 50% 30%, #2a3c5c, #070a10 75%);
+  backdrop-filter: blur(6px);
+  color: #e8edf2;
+  font-size: 14px;
+  animation: toastIn 0.3s ease-out;
+}
+
+.lockTime {
+  font-size: clamp(36px, 7vw, 64px);
+  font-weight: 300;
+}
+
+.lock small {
+  color: #8d99a8;
+}
