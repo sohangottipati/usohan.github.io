@@ -43,5 +43,21 @@ export const PHONE_PROJECTS: PhoneProject[] = [
       </svg>
     ),
   },
-  { id: 'soon-2', soon: true, name: 'Coming soon', tagline: 'Another one on the way.' },
+  {
+    id: 'phone-deck',
+    name: 'Phone Deck',
+    tagline: 'An old Android 5 phone turned into a Stream Deck for my PC, over Wi-Fi with no app install.',
+    meta: 'Python · WebSockets',
+    demo: '/deck/demo',
+    icon: (
+      <svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden>
+        {/* a 3x3 grid of deck buttons */}
+        {[0, 1, 2].flatMap((r) =>
+          [0, 1, 2].map((c) => (
+            <rect key={`${r}${c}`} x={5 + c * 7} y={5 + r * 7} width="6" height="6" rx="1.6" fill="#fff" opacity={r === 1 && c === 1 ? 1 : 0.75} />
+          ))
+        )}
+      </svg>
+    ),
+  },
 ];

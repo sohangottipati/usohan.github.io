@@ -33,3 +33,13 @@ yarn-error.log*
 /projector/server/node_modules/
 /projector/server/.wrangler/
 /projector/server/.dev.vars
+
+# phone deck (private per-PC files; never commit the key)
+/deck/pc/deck.json
+/deck/pc/deck_key.txt
+/deck/pc/settings.txt
+/deck/pc/build/
+/deck/pc/dist/
+/deck/pc/*.spec
+__pycache__/
+/public/deck/app.html

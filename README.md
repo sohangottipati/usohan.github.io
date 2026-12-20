@@ -17,3 +17,7 @@ Deploys automatically on push to `main`. Custom domain is set via `public/CNAME`
 ## Homepage phone
 
 The hero is a scroll-driven CSS 3D iPhone (`components/phone/PhoneShowcase.tsx`). Its screen lists projects from `components/phone/projects.tsx`; give an entry a `demo` URL and tapping it opens that site.
+
+## Phone Deck
+
+`/deck/demo` is the Phone Deck case study with an interactive demo; `/deck/` (`public/deck/index.html`) is the launcher the real phone opens. The Windows app and the phone page are in `deck/pc/` ([deck/pc/README.md](deck/pc/README.md)); `npm run build:deck` copies the phone page to `public/deck/app.html` for the demo. The *Build PhoneDeck.exe* workflow builds the exe.

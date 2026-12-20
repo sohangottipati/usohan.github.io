@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#0b0d10">
+<meta name="robots" content="noindex">
+<title>Phone Deck</title>
+<!--
+  Launcher for the phone side of Phone Deck. Plain ES5 so the LG-H345's stock
+  browser (Android 5.1.1) runs it. It remembers the PC's address + key and
+  jumps to the deck the PC serves on the local network. The deck itself can't
+  live on this https site: browsers block an https page from talking to a
+  plain ws:// server on the LAN.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:rgba(0,0,0,0)}
+html,body{min-height:100%;background:#0b0d10;color:#fff;font-family:Roboto,"Helvetica Neue",Arial,sans-serif}
+body{background-image:-webkit-radial-gradient(50% 0%,circle,#1c2738 0%,#0b0d10 70%);background-image:radial-gradient(circle at 50% 0%,#1c2738 0%,#0b0d10 70%);background-repeat:no-repeat}
+#wrap{max-width:420px;margin:0 auto;padding:26px 18px 30px}
+#logo{width:58px;height:58px;border-radius:16px;background:#151a21;padding:7px 6px 7px 8px;margin-bottom:14px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#logo i{float:left;width:12px;height:12px;border-radius:3px;margin:0 2px 2px 0}
+h1{font-size:26px;font-weight:700}
+.sub{color:#8d99a8;font-size:14px;margin-top:4px;line-height:1.4}
+.card{background:#151a21;border:1px solid #232b35;border-radius:18px;padding:18px;margin-top:20px}
+.lbl{font-size:12px;font-weight:700;color:#8d99a8;letter-spacing:.6px;text-transform:uppercase}
+.pc{font-size:22px;font-weight:700;margin:6px 0 16px;font-family:monospace;word-break:break-all}
+input{display:block;width:100%;font-size:20px;padding:12px 14px;margin:6px 0 14px;border-radius:12px;border:1px solid #2c3541;background:#0e1217;color:#fff;font-family:monospace;-webkit-appearance:none}
+input:focus{outline:none;border-color:#3d8bfd}
+.btn{display:block;width:100%;text-align:center;font-size:18px;font-weight:700;padding:16px;border-radius:14px;border:0;color:#fff;
+  background:#3d8bfd;background-image:-webkit-linear-gradient(top,#5aa2ff,#2f6fe0);background-image:linear-gradient(180deg,#5aa2ff,#2f6fe0);
+  box-shadow:0 8px 22px rgba(47,111,224,.35),inset 0 1px 0 rgba(255,255,255,.3);-webkit-appearance:none}
+.btn:active{-webkit-transform:scale(.97);transform:scale(.97)}
+.link{display:block;text-align:center;color:#8db8ff;font-size:15px;padding:14px 0 0}
+#err{color:#ff8a8d;font-size:14px;margin:-6px 0 12px;display:none}
+#count{color:#8d99a8;font-size:14px;text-align:center;margin-top:12px;min-height:18px}
+.tips{color:#8d99a8;font-size:13px;line-height:1.5;margin-top:22px}
+.tips b{color:#cfd6de}
+.tips li{margin:0 0 6px 18px}
+.hidden{display:none}
+</style></head><body>
+<div id="wrap">
+  <div id="logo"><i style="background:#e05a4b"></i><i style="background:#9b59b6"></i><i style="background:#3d8bfd"></i><i style="background:#2fbf71"></i><i style="background:#2fbf71"></i><i style="background:#2fbf71"></i><i style="background:#1abc9c"></i><i style="background:#1abc9c"></i><i style="background:#1abc9c"></i></div>
+  <h1>Phone Deck</h1>
+  <p class="sub">Turns this phone into a Stream Deck for the PC.</p>
+
+  <div id="saved" class="card hidden">
+    <div class="lbl">Your PC</div>
+    <div class="pc" id="pcName"></div>
+    <button class="btn" id="open">Open deck</button>
+    <div id="count"></div>
+    <a class="link" href="#" id="change">Change PC or key</a>
+  </div>
+
+  <form id="form" class="card hidden" autocomplete="off">
+    <div class="lbl">PC address</div>
+    <input id="host" type="text" placeholder="192.168.1.23" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div class="lbl">Key</div>
+    <input id="key" type="text" placeholder="abcd2345xy" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <div id="err"></div>
+    <button class="btn" type="submit">Save &amp; open deck</button>
+    <a class="link hidden" href="#" id="cancel">Cancel</a>
+  </form>
+
+  <div class="tips">
+    <b>How it works</b>
+    <ul style="margin-top:6px">
+      <li>Open <b>Phone Deck</b> on the PC. Its window shows the PC address and key.</li>
+      <li>The phone and PC must be on the same Wi-Fi.</li>
+      <li>On the deck, tap once to go fullscreen.</li>
+    </ul>
+  </div>
+</div>
+<script>
+(function () {
+  var STORE = 'phoneDeckPC', PORT = 8770, timer = null;
+  function $(id) { return document.getElementById(id); }
+  function show(id, on) { $(id).className = $(id).className.replace(/\s*hidden/g, '') + (on ? '' : ' hidden'); }
+  function load() { try { return JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) { return null; } }
+  function save(c) { try { localStorage.setItem(STORE, JSON.stringify(c)); } catch (e) {} }
+  function deckUrl(c) {
+    var host = c.host.indexOf(':') > -1 ? c.host : c.host + ':' + PORT;
+    return 'http://' + host + '/?k=' + encodeURIComponent(c.key);
+  }
+  function openDeck(c) { stopTimer(); location.href = deckUrl(c); }
+  function stopTimer() { clearInterval(timer); timer = null; $('count').textContent = ''; }
+
+  // Accepts "192.168.1.23", "192.168.1.23:8770", or the whole link from the PC window.
+  function parse(hostText, keyText) {
+    var h = hostText.replace(/\s+/g, ''), k = keyText.replace(/\s+/g, '');
+    var m = /^(?:https?:\/\/)?([^\/?#]+)\/?(?:\?k=([^&#]+))?/i.exec(h);
+    if (!m) return null;
+    h = m[1];
+    if (!k && m[2]) k = decodeURIComponent(m[2]);
+    if (!/^[a-z0-9.\-]+(:\d{2,5})?$/i.test(h)) return { error: 'That PC address doesn\u2019t look right. It looks like 192.168.1.23' };
+    if (!k) return { error: 'Enter the key shown in the Phone Deck window.' };
+    return { host: h, key: k };
+  }
+
+  function showSaved(c, auto) {
+    $('pcName').textContent = c.host;
+    show('saved', true); show('form', false);
+    var once = false;
+    try { once = sessionStorage.getItem('deckAuto') === '1'; sessionStorage.setItem('deckAuto', '1'); } catch (e) {}
+    if (auto && !once) {
+      var n = 3;
+      $('count').textContent = 'Opening in ' + n + '\u2026';
+      timer = setInterval(function () {
+        n -= 1;
+        if (n <= 0) openDeck(c);
+        else $('count').textContent = 'Opening in ' + n + '\u2026';
+      }, 1000);
+    }
+  }
+
+  function showForm(c) {
+    stopTimer();
+    $('host').value = c ? c.host : '';
+    $('key').value = c ? c.key : '';
+    show('saved', false); show('form', true); show('cancel', !!c);
+  }
+
+  $('open').addEventListener('click', function () { var c = load(); if (c) openDeck(c); });
+  $('change').addEventListener('click', function (e) { e.preventDefault(); showForm(load()); });
+  $('cancel').addEventListener('click', function (e) { e.preventDefault(); showSaved(load(), false); });
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = parse($('host').value, $('key').value), err = $('err');
+    if (!c || c.error) { err.textContent = c ? c.error : 'Enter the PC address.'; err.style.display = 'block'; return; }
+    err.style.display = 'none';
+    save(c);
+    openDeck(c);
+  });
+
+  var saved = load();
+  if (saved && saved.host && saved.key) showSaved(saved, true);
+  else showForm(null);
+})();
+</script>
+</body></html>
