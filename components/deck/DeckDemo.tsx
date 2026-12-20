@@ -135,6 +135,17 @@ export function DeckDemo() {
     return () => window.removeEventListener('message', onMsg);
   }, [apply, sendDeck]);
 
+  // Like the real Claude Code Stop hook: the PC tells the phone to buzz.
+  const claudeDone = () => {
+    const id = ++toastId.current;
+    setToasts((t) => [...t.slice(-2), { id, label: 'Claude Code finished', action: 'POST /notify (Stop hook)' }]);
+    setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2600);
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'notify', notify: { kind: 'done', title: 'Claude Code is done', text: 'usohan.github.io' } },
+      '*'
+    );
+  };
+
   const track = TRACKS[pc.track];
   const hudOn = Date.now() - hud < 1400;
   const snapOn = Date.now() - snap < 900;
@@ -232,6 +243,9 @@ export function DeckDemo() {
         </div>
         <div className={s.stand} />
         <p className={s.pcCap}>A pretend PC: on the real one these are actual key presses and app launches.</p>
+        <button className={s.claudeBtn} onClick={claudeDone}>
+          ✳ Simulate Claude Code finishing a task
+        </button>
       </div>
     </div>
   );

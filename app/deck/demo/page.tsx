@@ -15,6 +15,8 @@ const HIGHLIGHTS: [string, string][] = [
   ['Secret link', 'Every request needs a random key in the URL, or it gets a 403. Other devices on the Wi-Fi can’t press anything.'],
   ['Fullscreen first', 'The deck opens on a big “tap to go fullscreen” splash, because browsers only allow fullscreen after a tap. Then the grid animates in.'],
   ['A real app on the PC', 'A small window (tkinter) runs the server on a background thread, shows the address and key, logs presses, and can add itself to Windows startup. PyInstaller turns it into one .exe.'],
+  ['Feel it, don’t look at it', 'One short tap when an action works, a rough double buzz when it fails, so you never have to glance down to know.'],
+  ['“Claude Code is done” buzz', 'A Claude Code hook posts to the deck when a task finishes or needs an answer. The phone buzzes and shows a banner, so I can walk away while it works.'],
   ['Self-signed HTTPS for sensors', 'The tilt controller needs motion sensor data, which browsers only give to secure pages, so it makes its own certificate on first run.'],
 ];
 

@@ -3,6 +3,7 @@ Phone Deck: the window app. Double-click this file (or PhoneDeck.exe) to start
 the deck server with no terminal. It shows the link for the phone, the buttons
 pressed, and settings like "Start with Windows".
 """
+import json
 import os
 import queue
 import subprocess
@@ -108,8 +109,8 @@ class App:
 
         root.title(APP_NAME)
         root.configure(bg=BG)
-        root.geometry("460x640")
-        root.minsize(420, 560)
+        root.geometry("460x760")
+        root.minsize(420, 640)
         if os.path.exists(ICON_FILE):
             try:
                 root.iconbitmap(ICON_FILE)
@@ -199,6 +200,19 @@ class App:
                             font=(FONT, 10, "underline"))
             link.pack(anchor="w", padx=4, pady=(4, 2))
             link.bind("<Button-1>", lambda e: self.desktop_shortcut())
+
+        # Claude Code
+        c3 = self.card(r)
+        inner3 = tk.Frame(c3, bg=CARD)
+        inner3.pack(fill="x", padx=14, pady=10)
+        self.label(inner3, "CLAUDE CODE", 8, SUB, bold=True).pack(anchor="w")
+        self.label(inner3, "Buzz the phone when Claude Code finishes or needs you.", 10,
+                   wraplength=400, justify="left").pack(anchor="w", pady=(4, 8))
+        row3 = tk.Frame(inner3, bg=CARD)
+        row3.pack(fill="x")
+        self.button(row3, "Add to Claude Code", self.add_claude_hooks, primary=True).pack(side="left")
+        self.button(row3, "Copy hook", self.copy_hooks).pack(side="left", padx=6)
+        self.button(row3, "Test buzz", self.test_buzz).pack(side="left")
 
         # activity
         self.label(r, "ACTIVITY", 8, SUB, bold=True).pack(anchor="w", padx=18)
@@ -369,6 +383,41 @@ class App:
         except Exception as e:
             self.boot_var.set(os.path.exists(startup_link()))
             messagebox.showerror(APP_NAME, f"Couldn't change startup: {e}")
+
+    def add_claude_hooks(self):
+        port = self.server.port if self.server else pd.DEFAULT_PORT
+        if not messagebox.askyesno(APP_NAME, "Add two hooks to your Claude Code settings "
+                                             "(~/.claude/settings.json)?\n\n"
+                                             "Stop: buzz when Claude Code finishes.\n"
+                                             "Notification: buzz when it needs your answer.\n\n"
+                                             "Your other settings are kept, and a backup is saved as settings.json.bak."):
+            return
+        try:
+            path, added = pd.install_claude_hooks(port)
+        except Exception as e:
+            messagebox.showerror(APP_NAME, f"Couldn't update Claude Code settings: {e}\n\n"
+                                           "Use \"Copy hook\" and paste it into the file yourself.")
+            return
+        if added:
+            self.write(f"Added Claude Code hooks ({', '.join(added)}) to {path}", "ok")
+            self.write("Restart Claude Code (or run /hooks) for them to take effect.", "dim")
+        else:
+            self.write("Claude Code already has the Phone Deck hooks.", "dim")
+
+    def copy_hooks(self):
+        port = self.server.port if self.server else pd.DEFAULT_PORT
+        self.root.clipboard_clear()
+        self.root.clipboard_append(json.dumps(pd.claude_hooks(port), indent=2))
+        self.write("Hook settings copied. Paste them into ~/.claude/settings.json.", "dim")
+
+    def test_buzz(self):
+        if not self.server:
+            self.write("Start the server first.", "bad")
+            return
+        if not self.clients:
+            self.write("No phone is connected.", "bad")
+            return
+        self.server.notify("done", "Claude Code is done", "test from the PC")
 
     def desktop_shortcut(self):
         try:

@@ -303,6 +303,21 @@ class DeckServer:
         if self.thread:
             self.thread.join(timeout=5)
 
+    def notify(self, kind="info", title="Phone Deck", text=""):
+        """Buzz every connected phone and show a banner. Safe to call from any thread."""
+        if self.loop and self.loop.is_running():
+            asyncio.run_coroutine_threadsafe(self._broadcast_notify(kind, title, text), self.loop)
+
+    async def _broadcast_notify(self, kind, title, text):
+        msg = json.dumps({"notify": {"kind": kind, "title": title[:80], "text": text[:160]}})
+        for ws in list(self.clients):
+            try:
+                await ws.send_str(msg)
+            except Exception:
+                pass
+        self._emit("log", f"Buzzed {len(self.clients)} phone(s): {title}" + (f" ({text})" if text else ""))
+        return len(self.clients)
+
     def new_key(self):
         self.key = get_key(new=True)
         # disconnect phones that used the old key
@@ -405,9 +420,20 @@ class DeckServer:
                 self._emit("log", "Phone disconnected")
             return ws
 
-        app = web.Application()
+        async def notify(request):
+            # From this PC no key is needed (that's where Claude Code's hook runs);
+            # from anywhere else the key is required, like every other route.
+            local = request.remote in ("127.0.0.1", "::1")
+            if not local and request.query.get("k") != self.key:
+                return web.Response(status=403)
+            kind, title, text = parse_notify(await request.text(), request.query)
+            n = await self._broadcast_notify(kind, title, text)
+            return web.json_response({"phones": n})
+
+        app = web.Application(client_max_size=256 * 1024)
         app.router.add_get("/", index)
         app.router.add_get("/ws", ws_handler)
+        app.router.add_post("/notify", notify)
         runner = web.AppRunner(app, access_log=None)
         await runner.setup()
         site = web.TCPSite(runner, "0.0.0.0", self.port)
@@ -432,6 +458,75 @@ class DeckServer:
             await runner.cleanup()
 
 
+def parse_notify(body, query):
+    """Turn a /notify request into (kind, title, text).
+
+    The body can be a Claude Code hook's JSON (piped in by the hook command),
+    or plain text. ?kind=done|attention|info and ?title= override.
+    """
+    kind, title, text = "info", "Phone Deck", (body or "").strip()
+    try:
+        d = json.loads(body) if body and body.lstrip().startswith("{") else None
+    except ValueError:
+        d = None
+    if isinstance(d, dict):
+        event = d.get("hook_event_name")
+        folder = str(d.get("cwd", "")).replace("\\", "/").rstrip("/").split("/")[-1]
+        if event == "Stop":
+            kind, title, text = "done", "Claude Code is done", folder
+        elif event == "Notification":
+            kind, title = "attention", "Claude Code needs you"
+            text = str(d.get("message") or folder)
+        else:
+            text = str(d.get("message", ""))
+    kind = query.get("kind", kind)
+    if kind not in ("done", "attention", "info"):
+        kind = "info"
+    return kind, query.get("title", title), text
+
+
+def hook_command(port=DEFAULT_PORT):
+    """Shell command for a Claude Code hook: forwards the hook's JSON to the deck.
+    `|| true` keeps Claude Code happy when the deck isn't running."""
+    return f"curl -s -m 3 --data-binary @- http://127.0.0.1:{port}/notify || true"
+
+
+def claude_hooks(port=DEFAULT_PORT):
+    entry = [{"hooks": [{"type": "command", "command": hook_command(port)}]}]
+    return {"hooks": {"Stop": entry, "Notification": entry}}
+
+
+def install_claude_hooks(port=DEFAULT_PORT):
+    """Add the deck's Stop + Notification hooks to ~/.claude/settings.json.
+
+    Keeps every existing setting and hook, backs the file up first, and does
+    nothing for an event that already has the deck's hook. Returns what it did.
+    """
+    path = os.path.join(os.path.expanduser("~"), ".claude", "settings.json")
+    settings = {}
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            raw = f.read()
+        settings = json.loads(raw) if raw.strip() else {}  # ValueError if the file is broken: leave it alone
+        if not isinstance(settings, dict):
+            raise ValueError("settings.json isn't a JSON object")
+        with open(path + ".bak", "w", encoding="utf-8") as f:
+            f.write(raw)
+    hooks = settings.setdefault("hooks", {})
+    added = []
+    for event in ("Stop", "Notification"):
+        groups = hooks.setdefault(event, [])
+        if "/notify" in json.dumps(groups) and str(port) in json.dumps(groups):
+            continue
+        groups.append({"hooks": [{"type": "command", "command": hook_command(port)}]})
+        added.append(event)
+    if added:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(settings, f, indent=2)
+    return path, added
+
+
 def missing_packages(test=False):
     missing = []
     try:
@@ -452,7 +547,12 @@ def main():
     ap.add_argument("--port", type=int, default=DEFAULT_PORT)
     ap.add_argument("--test", action="store_true", help="print actions instead of doing them")
     ap.add_argument("--new-key", action="store_true", help="make a new secret link")
+    ap.add_argument("--claude-hooks", action="store_true",
+                    help="print the Claude Code hook settings that buzz the phone, then exit")
     args = ap.parse_args()
+    if args.claude_hooks:
+        print(json.dumps(claude_hooks(args.port), indent=2))
+        return
 
     missing = missing_packages(args.test)
     if missing:

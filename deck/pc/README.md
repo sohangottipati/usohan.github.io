@@ -22,6 +22,24 @@ Then, in the window:
 
 Tip: in Android Settings → Display, set the screen timeout to the longest option so the deck stays on.
 
+## Buzz when Claude Code is done
+
+Claude Code (running on this PC) can tell the phone when it finishes a task or needs an answer: the phone buzzes and shows a banner, so you can walk away while it works.
+
+- In the window, click **Add to Claude Code**. It adds a `Stop` hook (done) and a `Notification` hook (needs you) to `~/.claude/settings.json`, keeps your other settings, and saves a backup as `settings.json.bak`. Restart Claude Code afterwards.
+- **Test buzz** checks it without Claude Code.
+- To add it by hand, **Copy hook** (or `python phone_deck.py --claude-hooks`) gives the settings. The hook runs `curl -s -m 3 --data-binary @- http://127.0.0.1:8770/notify || true`, which forwards the hook's JSON to the deck.
+
+`POST /notify` works without the key only from this PC (`127.0.0.1`). From another device, add `?k=<key>`. A plain-text body works too, with optional `?kind=done|attention|info&title=...`:
+
+```bash
+curl -X POST "http://127.0.0.1:8770/notify?kind=info&title=Render%20done" -d "video.mp4 is ready"
+```
+
+## Buttons you can feel
+
+One short tap when an action works; a rough double buzz when it fails (or when the PC isn't connected). Claude Code done = a longer "ta-da" pattern, needs you = two long buzzes. The phone only buzzes while its screen is on and the deck is open.
+
 ## Files
 
 | file | what it is |
