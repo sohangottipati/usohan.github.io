@@ -177,7 +177,7 @@ async function canvasReason(r: Response): Promise<string> {
   }
   if (r.status === 403) {
     return /<html/i.test(text)
-      ? 'a firewall in front of Canvas blocked the request. Tell Claude: "Canvas firewall 403".'
+      ? 'a firewall in front of Canvas blocked the request (Canvas firewall 403). Your school may block requests from servers.'
       : 'Canvas refused the request. Your school may not allow personal API tokens.';
   }
   return 'check the address.';

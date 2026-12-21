@@ -2,8 +2,6 @@
 
 A browser-based projection-mapping tool for my room projector, plus a plugin system for live widgets (Spotify, Google Calendar, timers, to-dos, and more). It works like MapClub-style mapping tools: you drag shapes onto real objects on the wall. On top of that it adds live, controllable widgets and a command API, so voice assistants and other devices can control the wall.
 
-> **For Claude Code:** read this whole file before writing code. Inspect the existing `sohan.website` repo first and match its framework, hosting and deploy setup. If something here conflicts with how the site is built, ask me before choosing. Build in the milestone order at the bottom and stop after each milestone so I can test it.
-
 ---
 
 ## 1. How it's used
