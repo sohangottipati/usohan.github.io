@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 const REPO = 'https://github.com/sohangottipati/phone-deck';
-const EXE = `${REPO}/releases/latest/download/PhoneDeck.exe`;
+const EXE = `${REPO}/releases/latest/download/PhoneDeckSetup.exe`;
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6';
 const h2 = 'mb-4 font-serif text-[clamp(24px,2.6vw,32px)] font-semibold leading-[1.1] tracking-[-0.01em] text-[var(--ink)]';
@@ -44,7 +44,7 @@ export default function DeckDownloadPage() {
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
               </svg>
-              Download PhoneDeck.exe
+              Download for Windows
             </a>
             <a
               href={REPO}
@@ -55,7 +55,7 @@ export default function DeckDownloadPage() {
             </a>
           </div>
           <p className="mt-3 text-[13px] text-[var(--sub)]">
-            Windows 10 or 11 · no Python needed · <a className="underline" href={`${REPO}/releases`}>all versions</a>
+            Windows 10 or 11 · installer, no admin rights needed · <a className="underline" href={`${REPO}/releases`}>all versions</a>
           </p>
         </header>
 
@@ -65,11 +65,11 @@ export default function DeckDownloadPage() {
             <h2 className={h2}>Set up the PC</h2>
             <ol className={list}>
               <li>
-                Put <Code>PhoneDeck.exe</Code> in a folder it can stay in, like <Code>Documents\PhoneDeck</Code>, and double-click it.
+                Run <Code>PhoneDeckSetup.exe</Code>. It installs for your user, adds Phone Deck to the Start menu and opens it. It updates itself after that.
               </li>
               <li>
                 <span className={b}>&ldquo;Windows protected your PC&rdquo;?</span> Click <span className={b}>More info</span>, then{' '}
-                <span className={b}>Run anyway</span>. The exe isn&rsquo;t code-signed.
+                <span className={b}>Run anyway</span>. The installer isn&rsquo;t code-signed yet, so SmartScreen warns about it.
               </li>
               <li>
                 When <span className={b}>Windows Firewall</span> asks, allow it on <span className={b}>Private networks</span>.
@@ -196,7 +196,7 @@ export default function DeckDownloadPage() {
               ],
               ['“Port 8770 is already in use.”', 'Phone Deck is already running, maybe minimized or started with Windows.'],
               ['A button flashes red.', 'The phone shows the error. Usually a typo in deck.json, like an unknown key name.'],
-              ['Antivirus flags the exe.', 'One-file Python exes sometimes trigger false positives. You can run it from source instead (see GitHub).'],
+              ['Antivirus flags it.', 'It shouldn’t: it’s a normal installer with a launcher compiled from source. If Defender does, report a false positive at microsoft.com/wdsi/filesubmission, or run it from source (see GitHub).'],
             ].map(([q, a]) => (
               <div key={q}>
                 <dt className={b}>{q}</dt>

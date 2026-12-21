@@ -14,7 +14,7 @@ const HIGHLIGHTS: [string, string][] = [
   ['Live-reloading config', 'The server watches deck.json. Save it and every connected phone re-renders a second later.'],
   ['Secret link', 'Every request needs a random key in the URL, or it gets a 403. Other devices on the Wi-Fi can’t press anything.'],
   ['Fullscreen first', 'The deck opens on a big “tap to go fullscreen” splash, because browsers only allow fullscreen after a tap. Then the grid animates in.'],
-  ['A real app on the PC', 'A small window (tkinter) runs the server on a background thread, shows the address and key, logs presses, and can add itself to Windows startup. PyInstaller turns it into one .exe.'],
+  ['A real app on the PC', 'A small window (tkinter) runs the server on a background thread, shows the address and key, logs presses, and can add itself to Windows startup. PyInstaller and an Inno Setup installer turn it into a normal Windows app that updates itself.'],
   ['Feel it, don’t look at it', 'One short tap when an action works, a rough double buzz when it fails, so you never have to glance down to know.'],
   ['“Claude Code is done” buzz', 'A Claude Code hook posts to the deck when a task finishes or needs an answer. The phone buzzes and shows a banner, so I can walk away while it works.'],
   ['A Stats tab for the PC', 'CPU and GPU load and temperature, RAM, VRAM, disk and network, with live graphs. psutil and nvidia-smi read most of it; CPU temps on Windows come from LibreHardwareMonitor. The PC only measures while a phone is looking.'],
@@ -145,7 +145,7 @@ export default function DeckDemoPage() {
             </li>
             <li>
               <b className="text-[var(--ink)]">Running it meant opening a terminal.</b> It&rsquo;s now a window app you double-click, with
-              &ldquo;start with Windows&rdquo; and a desktop shortcut, and a one-file .exe built by GitHub Actions.
+              &ldquo;start with Windows&rdquo; and a desktop shortcut, and an installer built by GitHub Actions.
             </li>
             <li>
               <b className="text-[var(--ink)]">The deck can&rsquo;t live on this website.</b> An https page isn&rsquo;t allowed to open a plain
@@ -170,7 +170,7 @@ export default function DeckDemoPage() {
           <div className={card}>
             <h3 className="mb-3 text-[17px] font-bold text-[var(--ink)]">Run it yourself</h3>
             <ol className="mb-5 list-decimal space-y-1 pl-5 text-[15px] text-[var(--sub)]">
-              <li>Download PhoneDeck.exe and double-click it.</li>
+              <li>Download PhoneDeckSetup.exe and run it.</li>
               <li>On the phone, open sohan.website/deck and enter the address and key from the window.</li>
               <li>Tap to go fullscreen.</li>
             </ol>
