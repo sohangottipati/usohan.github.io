@@ -20,4 +20,4 @@ The hero is a scroll-driven CSS 3D iPhone (`components/phone/PhoneShowcase.tsx`)
 
 ## Phone Deck
 
-`/deck/demo` is the Phone Deck case study with an interactive demo; `/deck/` (`public/deck/index.html`) is the launcher the real phone opens. The Windows app and the phone page are in `deck/pc/` ([deck/pc/README.md](deck/pc/README.md)); `npm run build:deck` copies the phone page to `public/deck/app.html` for the demo. The *Build PhoneDeck.exe* workflow builds the exe.
+The PC app lives in its own repo: [sohangottipati/phone-deck](https://github.com/sohangottipati/phone-deck). This site has `/deck/download` (download + setup steps), `/deck/demo` (case study and interactive demo) and `/deck/` (`public/deck/index.html`, the launcher the phone opens). The demo shows `public/deck/app.html`, a copy of the repo's `deck_page.html`: copy it again after changing it there.

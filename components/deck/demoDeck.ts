@@ -1,5 +1,5 @@
 /**
- * The default deck from deck/pc/phone_deck.py, with the action each button
+ * The default deck from phone_deck.py (github.com/sohangottipati/phone-deck), with the action each button
  * runs on the real PC. The demo phone only ever gets labels, colors and icons
  * (like the real server sends); the page keeps the actions, like the server does.
  */
