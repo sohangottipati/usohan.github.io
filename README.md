@@ -21,3 +21,7 @@ The hero is a scroll-driven CSS 3D iPhone (`components/phone/PhoneShowcase.tsx`)
 ## Phone Deck
 
 The PC app lives in its own repo: [sohangottipati/phone-deck](https://github.com/sohangottipati/phone-deck). This site has `/deck/download` (download + setup steps), `/deck/demo` (case study and interactive demo) and `/deck/` (`public/deck/index.html`, the launcher the phone opens). The demo shows `public/deck/app.html`, a copy of the repo's `deck_page.html`: copy it again after changing it there.
+
+## Phone Steering Wheel
+
+The PC app lives in its own repo: [sohangottipati/phone-steering-wheel](https://github.com/sohangottipati/phone-steering-wheel). This site has `/wheel/download` (download + setup steps). It links to the repo's latest release asset, `PhoneSteeringWheel-windows.zip`, so it needs no changes when a new version ships.
