@@ -550,3 +550,23 @@
 .lock small {
   color: #8d99a8;
 }
+
+.claudeBtn {
+  margin-top: 12px;
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: transform 0.15s cubic-bezier(0.23, 1, 0.32, 1), border-color 0.15s;
+}
+
+.claudeBtn:hover {
+  border-color: #d97757;
+}
+
+.claudeBtn:active {
+  transform: scale(0.97);
+}
