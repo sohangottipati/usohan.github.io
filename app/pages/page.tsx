@@ -49,7 +49,7 @@ const GROUPS: Group[] = [
   {
     name: 'Phone Steering Wheel',
     blurb: 'Tilt an old phone to steer in PC racing games.',
-    entries: [{ href: '/wheel/download', title: 'Download', note: 'The self-updating Windows app and setup steps.' }],
+    entries: [{ href: '/wheel/download', title: 'Download', note: 'The Windows installer and setup steps.' }],
     repo: 'https://github.com/sohangottipati/phone-steering-wheel',
   },
   {
