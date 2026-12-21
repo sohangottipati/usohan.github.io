@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
 const REPO = 'https://github.com/sohangottipati/phone-steering-wheel';
-const ZIP = `${REPO}/releases/latest/download/PhoneSteeringWheel-windows.zip`;
+const SETUP = `${REPO}/releases/latest/download/PhoneSteeringWheelSetup.exe`;
 
 const card = 'rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6';
 const h2 = 'mb-4 font-serif text-[clamp(24px,2.6vw,32px)] font-semibold leading-[1.1] tracking-[-0.01em] text-[var(--ink)]';
@@ -39,7 +39,7 @@ export default function WheelDownloadPage() {
           </p>
           <div className="flex flex-wrap items-center gap-3">
             <a
-              href={ZIP}
+              href={SETUP}
               className="inline-flex items-center gap-2.5 rounded-full bg-[var(--accent)] px-6 py-3.5 text-[15px] font-bold text-[#04141a] transition-transform duration-150 ease-out hover:opacity-90 active:scale-[0.97]">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <path d="M12 3v12M7 10l5 5 5-5M5 21h14" />
@@ -55,7 +55,7 @@ export default function WheelDownloadPage() {
             </a>
           </div>
           <p className="mt-3 text-[13px] text-[var(--sub)]">
-            Windows 10 or 11 · no Python needed · updates itself · <a className="underline" href={`${REPO}/releases`}>all versions</a>
+            Windows 10 or 11 · installer, no admin rights needed · updates itself · <a className="underline" href={`${REPO}/releases`}>all versions</a>
           </p>
         </header>
 
@@ -65,23 +65,23 @@ export default function WheelDownloadPage() {
             <h2 className={h2}>Set up the PC</h2>
             <ol className={list}>
               <li>
-                Unzip <Code>PhoneSteeringWheel-windows.zip</Code> into a folder it can stay in, like <Code>Documents\PhoneSteeringWheel</Code>,
-                and double-click <Code>PhoneSteeringWheel.exe</Code>.
+                Run <Code>PhoneSteeringWheelSetup.exe</Code>. It installs for your user, adds Phone Steering Wheel to the Start menu and
+                opens it. It updates itself after that.
               </li>
               <li>
                 <span className={b}>&ldquo;Windows protected your PC&rdquo;?</span> Click <span className={b}>More info</span>, then{' '}
-                <span className={b}>Run anyway</span>. The app isn&rsquo;t code-signed yet, so SmartScreen warns about it.
+                <span className={b}>Run anyway</span>. The installer isn&rsquo;t code-signed yet, so SmartScreen warns about it.
               </li>
               <li>
-                Pick a mode: <span className={b}>1</span> virtual Xbox controller, <span className={b}>2</span> keyboard or{' '}
-                <span className={b}>3</span> test. The first time you pick the controller, it offers to install the free{' '}
-                <span className={b}>ViGEmBus</span> driver it needs.
+                Leave <span className={b}>Install the controller driver</span> ticked. That&rsquo;s the free <span className={b}>ViGEmBus</span>{' '}
+                driver that makes the virtual Xbox controller; Windows asks for permission once.
               </li>
               <li>
                 When <span className={b}>Windows Firewall</span> asks, allow it on <span className={b}>Private networks</span>.
               </li>
               <li>
-                The window shows a link like <Code>https://192.168.1.20:8765</Code>. Keep the window open while you play.
+                The window shows a <span className={b}>QR code</span> and an address like <Code>https://192.168.1.20:8765</Code>. Keep it open
+                (or minimized) while you play.
               </li>
             </ol>
           </section>
@@ -92,7 +92,8 @@ export default function WheelDownloadPage() {
             <ol className={list}>
               <li>Connect it to the same Wi-Fi as the PC.</li>
               <li>
-                In its browser, open the link from the PC window. Firefox is the best pick on old Android phones; the stock browser works too.
+                Scan the QR code with its camera, or type the address from the PC window into its browser. Firefox is the best pick on old
+                Android phones; the stock browser works too.
               </li>
               <li>
                 The first time, accept the <span className={b}>certificate warning</span> (<span className={b}>Advanced → Proceed</span>).
@@ -111,7 +112,8 @@ export default function WheelDownloadPage() {
           <h2 className={h2}>Drive</h2>
           <p className="mb-4 text-[15px] leading-relaxed text-[var(--sub)]">
             Tilt to steer, and hold the big <span className={b}>Brake</span> and <span className={b}>Gas</span> pedals on either side of the
-            screen. In the game, pick the Xbox controller as your input. What the PC sees depends on the mode:
+            screen. In the game, pick the Xbox controller as your input. The window&rsquo;s <span className={b}>Live</span> preview shows the
+            wheel turning as you tilt, so you can check it works first. Pick a mode in the window with one click:
           </p>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-[14px] text-[var(--sub)]">
@@ -181,10 +183,10 @@ export default function WheelDownloadPage() {
               ],
               ['Steering is backwards or twitchy.', 'Open Settings on the phone: Invert, Steering range, Dead zone and Smoothing.'],
               [
-                '“Could not create the virtual Xbox controller.”',
-                'Let it install the ViGEmBus driver, or restart your PC after installing it. Keyboard mode works without it.',
+                '“Controller driver needed.”',
+                'Click Install driver in the window, or restart your PC if you just installed it. Keyboard mode works without it.',
               ],
-              ['It worked yesterday, not today.', 'Your router may have given the PC a new address. Open the new link the window shows.'],
+              ['It worked yesterday, not today.', 'Your router may have given the PC a new address. Scan the new QR code in the window.'],
               [
                 'Antivirus flags it.',
                 'It shouldn’t: every build is scanned with Microsoft Defender, and its launcher is compiled from source. If it does, report a false positive at microsoft.com/wdsi/filesubmission, or run it from source (see GitHub).',
