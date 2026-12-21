@@ -25,3 +25,7 @@ The PC app lives in its own repo: [sohangottipati/phone-deck](https://github.com
 ## Phone Steering Wheel
 
 The PC app lives in its own repo: [sohangottipati/phone-steering-wheel](https://github.com/sohangottipati/phone-steering-wheel). This site has `/wheel/download` (download + setup steps). It links to the repo's latest release asset, `PhoneSteeringWheel-windows.zip`, so it needs no changes when a new version ships.
+
+## All pages
+
+`/pages` lists every page on the site, grouped by project. It finds them at build time (every `app/**/page.tsx` and `public/**/*.html`), so a new page shows up there automatically, under "Other pages" until you give it a title and description in `GROUPS` in `app/pages/page.tsx`. It's marked `noindex`.
