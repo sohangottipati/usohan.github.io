@@ -1,7 +1,7 @@
 @echo off
 rem Builds dist\PhoneDeck.exe: a single file you can double-click (no Python needed to run it).
 cd /d "%~dp0"
-python -m pip install --upgrade pyinstaller aiohttp pynput || goto :fail
+python -m pip install --upgrade pyinstaller aiohttp pynput psutil || goto :fail
 python -m PyInstaller --noconfirm --clean --onefile --windowed --name PhoneDeck --icon icon.ico ^
   --add-data "deck_page.html;." --add-data "icon.ico;." ^
   --hidden-import pynput.keyboard._win32 --hidden-import pynput.mouse._win32 ^

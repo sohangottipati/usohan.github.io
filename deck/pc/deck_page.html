@@ -63,6 +63,19 @@ svg{display:block}
 @keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
 body.off .cell.in{opacity:.45}
 
+/* ---------- stats ---------- */
+.tile{position:absolute;border-radius:18px;overflow:hidden;background:#151a21;border:1px solid #222a35;
+  box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(255,255,255,.05)}
+.tile canvas{position:absolute;left:0;bottom:0}
+.tl{position:absolute;left:12px;top:10px;right:10px;font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:#8d99a8;white-space:nowrap;overflow:hidden}
+.tv{position:absolute;left:12px;right:10px;font-weight:700;letter-spacing:-.5px;white-space:nowrap;-webkit-transition:color .4s;transition:color .4s}
+.tv small{font-size:55%;font-weight:700;opacity:.7;margin-left:2px;letter-spacing:0}
+.ts{position:absolute;left:12px;right:10px;font-size:12px;color:#aab4c0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb{position:absolute;left:12px;right:12px;height:5px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden}
+.tb i{display:block;height:100%;border-radius:3px;-webkit-transition:width .6s ease,background .4s;transition:width .6s ease,background .4s}
+#statsMsg{position:absolute;left:20px;right:20px;top:40%;text-align:center;color:#8d99a8;font-size:15px;line-height:1.4}
+#hint{position:absolute;left:10px;right:10px;font-size:11px;color:#8d99a8;text-align:center}
+
 /* ---------- bottom bar ---------- */
 #bar{position:absolute;left:0;right:0;bottom:0;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
   padding:0 6px;background:rgba(10,12,16,.92);border-top:1px solid rgba(255,255,255,.06)}
@@ -119,8 +132,11 @@ body.narrow #clock{padding:0 4px}
 (function () {
   var DEMO = /[?&]demo=1/.test(location.search);
   var key = (location.search.match(/[?&]k=([^&]+)/) || [])[1] || '';
-  var deck = { pages: [] }, page = 0, ws = null, started = false, toastTimer = null, layoutTimer = null;
-  try { page = parseInt(localStorage.getItem('deckPage') || '0', 10) || 0; } catch (e) {}
+  var deck = { pages: [] }, deckLoaded = false, onStats = false, page = 0, ws = null, started = false, toastTimer = null, layoutTimer = null;
+  try {
+    page = parseInt(localStorage.getItem('deckPage') || '0', 10) || 0;
+    onStats = localStorage.getItem('deckStats') === '1';
+  } catch (e) {}
 
   function $(id) { return document.getElementById(id); }
   function hasClass(el, c) { return (' ' + el.className + ' ').indexOf(' ' + c + ' ') > -1; }
@@ -206,7 +222,7 @@ body.narrow #clock{padding:0 4px}
 
   function render(animate) {
     var pages = deck.pages || [];
-    if (page >= pages.length) page = 0;
+    if (deckLoaded && page >= pages.length) page = 0;
     var W = window.innerWidth, Hall = window.innerHeight;
     var barH = Hall < 380 ? 36 : 44;
     var bar = $('bar'); bar.style.height = barH + 'px';
@@ -214,22 +230,25 @@ body.narrow #clock{padding:0 4px}
 
     // tabs
     var tabs = $('tabs'); tabs.innerHTML = '';
-    for (var i = 0; i < pages.length; i++) (function (i) {
+    for (var i = 0; i <= pages.length; i++) (function (i) {
+      var isStats = i === pages.length;
       var t = document.createElement('div');
-      t.className = 'tab' + (i === page ? ' on' : '');
+      t.className = 'tab' + ((isStats ? onStats : !onStats && i === page) ? ' on' : '');
       t.style.lineHeight = (barH - 14) + 'px';
-      t.textContent = pages[i].name;
-      t.addEventListener('touchstart', function (e) { e.preventDefault(); go(i); });
-      t.addEventListener('mousedown', function () { go(i); });
+      t.textContent = isStats ? 'Stats' : pages[i].name;
+      function pick(e) { if (e && e.type === 'touchstart') e.preventDefault(); if (isStats) goStats(); else go(i); }
+      t.addEventListener('touchstart', pick);
+      t.addEventListener('mousedown', pick);
       tabs.appendChild(t);
     })(i);
-    if (pages.length < 2) tabs.style.visibility = 'hidden'; else tabs.style.visibility = '';
+    tabs.style.visibility = deckLoaded ? '' : 'hidden';
 
     // grid
     var grid = $('grid'); grid.innerHTML = '';
     var pad = W < 400 ? 7 : 10, gap = W < 400 ? 7 : 10;
     var gw = W - pad * 2, gh = Hall - barH - pad * 2;
     grid.style.height = (Hall - barH) + 'px';
+    if (onStats) { statsSig = ''; renderStats(animate); return; }
     var p = pages[page];
     if (!p || !p.buttons || !p.buttons.length) return;
     var n = p.buttons.length;
@@ -283,10 +302,154 @@ body.narrow #clock{padding:0 4px}
   }
 
   function go(i) {
-    if (i === page) return;
-    page = i;
-    try { localStorage.setItem('deckPage', String(i)); } catch (e) {}
+    if (i === page && !onStats) return;
+    page = i; onStats = false;
+    try { localStorage.setItem('deckPage', String(i)); localStorage.setItem('deckStats', '0'); } catch (e) {}
+    sendView();
     render(true);
+  }
+  function goStats() {
+    if (onStats) return;
+    onStats = true;
+    try { localStorage.setItem('deckStats', '1'); } catch (e) {}
+    sendView();
+    render(true);
+  }
+  // Tell the PC which tab is showing, so it only measures stats while someone is looking.
+  function sendView() {
+    var v = { view: onStats ? 'stats' : 'deck' };
+    if (DEMO) { try { parent.postMessage({ type: 'view', view: v.view }, '*'); } catch (e) {} return; }
+    if (ws && ws.readyState === 1) ws.send(JSON.stringify(v));
+  }
+
+  // ---------------------------------------------------------------- stats tab
+  var stats = null, statsSig = '', hist = {}, HIST = 40;
+  function level(v, warn, hot) { return v == null ? '#5b6573' : v >= hot ? '#e5484d' : v >= warn ? '#f5a524' : '#30c46c'; }
+  function rate(b) {
+    if (b == null) return '--';
+    if (b >= 1048576) return (b / 1048576).toFixed(b >= 10485760 ? 0 : 1) + ' MB/s';
+    if (b >= 1024) return Math.round(b / 1024) + ' KB/s';
+    return Math.round(b) + ' B/s';
+  }
+  function gb(u, t) { return (u == null ? '?' : u) + ' / ' + (t == null ? '?' : t) + ' GB'; }
+  function upFor(sec) {
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+    return 'up ' + (d ? d + 'd ' : '') + (d || h ? h + 'h ' : '') + m + 'm';
+  }
+
+  // Turn a stats message into tiles. Each has a value 0-100 for its bar and its graph.
+  function tilesFor(st) {
+    var t = [], c = st.cpu || {}, g = st.gpu, r = st.ram, d = st.disk, n = st.net;
+    t.push({ k: 'cpu', l: 'CPU', v: c.pct, u: '%', s: (c.freq ? c.freq.toFixed(1) + ' GHz \u00b7 ' : '') + (c.cores || '?') + ' threads', p: c.pct, col: level(c.pct, 60, 85) });
+    t.push({ k: 'cput', l: 'CPU temp', v: c.temp == null ? null : Math.round(c.temp), u: '\u00b0C',
+      s: c.temp == null ? 'no sensor (see PC app)' : (c.temp_src || ''), p: c.temp, col: level(c.temp, 70, 85) });
+    if (g) {
+      t.push({ k: 'gpu', l: 'GPU', v: g.pct == null ? null : Math.round(g.pct), u: '%', s: g.name || '', p: g.pct, col: level(g.pct, 70, 90) });
+      t.push({ k: 'gput', l: 'GPU temp', v: g.temp == null ? null : Math.round(g.temp), u: '\u00b0C',
+        s: (g.power != null ? Math.round(g.power) + ' W' : '') + (g.fan != null ? (g.power != null ? ' \u00b7 ' : '') + 'fan ' + Math.round(g.fan) + '%' : ''),
+        p: g.temp, col: level(g.temp, 75, 85) });
+    }
+    if (r) t.push({ k: 'ram', l: 'RAM', v: r.pct, u: '%', s: gb(r.used, r.total), p: r.pct, col: level(r.pct, 75, 90) });
+    if (g && g.mem_total) {
+      var vp = Math.round(100 * g.mem_used / g.mem_total);
+      t.push({ k: 'vram', l: 'VRAM', v: vp, u: '%', s: gb(g.mem_used, g.mem_total), p: vp, col: level(vp, 80, 95) });
+    }
+    if (d) t.push({ k: 'disk', l: 'Disk ' + d.label, v: d.pct, u: '%', s: gb(d.used, d.total), p: d.pct, col: level(d.pct, 85, 95) });
+    if (n) {
+      t.push({ k: 'net', l: 'Network', text: '\u2193 ' + rate(n.down), s: '\u2191 ' + rate(n.up) + (st.uptime ? ' \u00b7 ' + upFor(st.uptime) : ''),
+        p: null, graph: n.down, col: '#3d8bfd' });
+    }
+    return t;
+  }
+
+  function renderStats(animate) {
+    var grid = $('grid'); grid.innerHTML = '';
+    if (!stats || stats.error) {
+      grid.innerHTML = '<div id="statsMsg"></div>';
+      $('statsMsg').textContent = stats ? stats.error : (DEMO || hasClass(document.body, 'live') ? 'Reading the PC\u2026' : 'Not connected to the PC');
+      statsSig = '';
+      return;
+    }
+    var tiles = tilesFor(stats), W = window.innerWidth, H = parseInt(grid.style.height, 10);
+    var pad = W < 400 ? 7 : 10, gap = W < 400 ? 7 : 10, hintH = stats.hint ? 16 : 0;
+    var gw = W - pad * 2, gh = H - pad * 2 - hintH, n = tiles.length;
+    var cols = bestCols(n, gw, gh, gap), rows = Math.ceil(n / cols), ch = (gh - gap * (rows - 1)) / rows;
+    var lastCount = n - cols * (rows - 1);
+    var sig = [];
+    for (var j = 0; j < n; j++) (function (j) {
+      var tl = tiles[j], r = Math.floor(j / cols), c = j % cols, inRow = r === rows - 1 ? lastCount : cols;
+      var cw = (gw - gap * (inRow - 1)) / inRow, w = Math.round(cw), h = Math.round(ch);
+      var el = document.createElement('div');
+      el.className = 'cell tile';
+      el.style.left = Math.round(pad + c * (cw + gap)) + 'px';
+      el.style.top = Math.round(pad + r * (ch + gap)) + 'px';
+      el.style.width = w + 'px'; el.style.height = h + 'px';
+      var vs = Math.max(20, Math.min(46, Math.round(Math.min(w * 0.22, h * 0.3))));
+      if (tl.text) vs = Math.max(18, Math.round(Math.min(vs * 0.72, w * 0.11)));
+      var hasBar = tl.p !== null || tl.k === 'cput' || tl.k === 'gput';
+      var dpr = window.devicePixelRatio || 1, gH = Math.round(h * 0.36);
+      el.innerHTML = '<canvas width="' + Math.round(w * dpr) + '" height="' + Math.round(gH * dpr) + '" style="width:' + w + 'px;height:' + gH + 'px;bottom:' + (hasBar ? 22 : 0) + 'px"></canvas>' +
+        '<div class="tl"></div><div class="tv" style="font-size:' + vs + 'px;top:' + Math.round(h * 0.2 + 10) + 'px"></div>' +
+        '<div class="ts" style="top:' + Math.round(h * 0.2 + 16 + vs) + 'px"></div>' +
+        (hasBar ? '<div class="tb" style="bottom:10px"><i></i></div>' : '');
+      el.querySelector('.tl').textContent = tl.l;
+      el.id = 'st_' + tl.k;
+      grid.appendChild(el);
+      sig.push(tl.k);
+      if (animate) setTimeout(function () { addClass(el, 'in'); }, 30 + j * 28); else addClass(el, 'in');
+    })(j);
+    if (stats.hint) {
+      var hn = document.createElement('div'); hn.id = 'hint'; hn.style.bottom = '4px';
+      hn.textContent = stats.hint; grid.appendChild(hn);
+    }
+    statsSig = sig.join(',') + (stats.hint ? '+h' : '');
+    fillStats(tiles);
+  }
+
+  function fillStats(tiles) {
+    for (var j = 0; j < tiles.length; j++) {
+      var tl = tiles[j], el = $('st_' + tl.k); if (!el) continue;
+      var tv = el.querySelector('.tv');
+      if (tl.text) tv.textContent = tl.text;
+      else tv.innerHTML = (tl.v == null ? '--' : tl.v) + '<small>' + (tl.v == null ? '' : tl.u) + '</small>';
+      tv.style.color = tl.k === 'net' ? '#fff' : tl.v == null ? '#5b6573' : '#fff';
+      el.querySelector('.ts').textContent = tl.s || '';
+      var bar = el.querySelector('.tb i');
+      if (bar) { bar.style.width = Math.max(0, Math.min(100, tl.p || 0)) + '%'; bar.style.background = tl.col; }
+      drawGraph(el.querySelector('canvas'), hist[tl.k] || [], tl.col, tl.k === 'net');
+    }
+  }
+
+  function drawGraph(cv, pts, col, auto) {
+    if (!cv || !cv.getContext || pts.length < 2) return;
+    var x = cv.getContext('2d'), w = cv.width, h = cv.height, max = 100, i;
+    if (auto) { max = 1; for (i = 0; i < pts.length; i++) if (pts[i] > max) max = pts[i]; max *= 1.15; }
+    x.clearRect(0, 0, w, h);
+    x.beginPath();
+    for (i = 0; i < pts.length; i++) {
+      var px = w * i / (HIST - 1) + w * (HIST - pts.length) / (HIST - 1);
+      var py = h - (h * 0.85) * Math.max(0, Math.min(1, (pts[i] || 0) / max)) - 2;
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.lineWidth = 2 * (window.devicePixelRatio || 1); x.strokeStyle = col; x.globalAlpha = 0.9; x.stroke();
+    x.lineTo(w, h); x.lineTo(w * (HIST - pts.length) / (HIST - 1), h); x.closePath();
+    x.globalAlpha = 0.16; x.fillStyle = col; x.fill(); x.globalAlpha = 1;
+  }
+
+  function gotStats(st) {
+    stats = st;
+    if (st.error) { if (onStats) renderStats(false); return; }
+    var tiles = tilesFor(st);
+    for (var j = 0; j < tiles.length; j++) {
+      var tl = tiles[j], v = tl.graph != null ? tl.graph : tl.p;
+      (hist[tl.k] = hist[tl.k] || []).push(v == null ? 0 : v);
+      if (hist[tl.k].length > HIST) hist[tl.k].shift();
+    }
+    if (!onStats) return;
+    var sig = [];
+    for (j = 0; j < tiles.length; j++) sig.push(tiles[j].k);
+    if (sig.join(',') + (st.hint ? '+h' : '') !== statsSig) renderStats(false);
+    else fillStats(tiles);
   }
 
   // ---------------------------------------------------------------- feedback
@@ -343,7 +506,8 @@ body.narrow #clock{padding:0 4px}
   }
 
   function handle(d) {
-    if (d.deck) { deck = d.deck; render(started); updateSplash(); }
+    if (d.deck) { deck = d.deck; deckLoaded = true; render(started); updateSplash(); }
+    if (d.stats) gotStats(d.stats);
     if (d.error && !d.fail) toast(d.error);
     if (d.ok) { flash(d.ok, 'ok'); buzz('ok'); }
     if (d.notify) notify(d.notify);
@@ -368,7 +532,7 @@ body.narrow #clock{padding:0 4px}
     if (DEMO) return;
     try { ws = new WebSocket('ws://' + location.host + '/ws?k=' + key); }
     catch (e) { setTimeout(connect, 2000); return; }
-    ws.onopen = function () { setLive(true); };
+    ws.onopen = function () { setLive(true); sendView(); };
     ws.onclose = function () { setLive(false); setTimeout(connect, 1500); };
     ws.onerror = function () { try { ws.close(); } catch (e) {} };
     ws.onmessage = function (ev) { var d; try { d = JSON.parse(ev.data); } catch (e) { return; } handle(d); };
@@ -428,7 +592,7 @@ body.narrow #clock{padding:0 4px}
     setLive(true);
     window.addEventListener('message', function (ev) {
       var d = ev.data || {};
-      if (d.type === 'deck' || d.type === 'result' || d.type === 'notify') handle(d);
+      if (d.type === 'deck' || d.type === 'result' || d.type === 'notify' || d.type === 'stats') handle(d);
     });
     try { parent.postMessage({ type: 'ready' }, '*'); } catch (e) {}
   }

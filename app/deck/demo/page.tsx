@@ -17,6 +17,7 @@ const HIGHLIGHTS: [string, string][] = [
   ['A real app on the PC', 'A small window (tkinter) runs the server on a background thread, shows the address and key, logs presses, and can add itself to Windows startup. PyInstaller turns it into one .exe.'],
   ['Feel it, don’t look at it', 'One short tap when an action works, a rough double buzz when it fails, so you never have to glance down to know.'],
   ['“Claude Code is done” buzz', 'A Claude Code hook posts to the deck when a task finishes or needs an answer. The phone buzzes and shows a banner, so I can walk away while it works.'],
+  ['A Stats tab for the PC', 'CPU and GPU load and temperature, RAM, VRAM, disk and network, with live graphs. psutil and nvidia-smi read most of it; CPU temps on Windows come from LibreHardwareMonitor. The PC only measures while a phone is looking.'],
   ['Self-signed HTTPS for sensors', 'The tilt controller needs motion sensor data, which browsers only give to secure pages, so it makes its own certificate on first run.'],
 ];
 

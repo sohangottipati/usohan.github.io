@@ -6,7 +6,7 @@ Turns an old Android phone (built for an LG-H345 on Android 5.1.1, stock browser
 
 **Option A: the .exe (no Python needed).** Download `PhoneDeck-windows` from the latest run of the *Build PhoneDeck.exe* workflow (GitHub → Actions), unzip it and double-click `PhoneDeck.exe`. Or build it yourself by double-clicking `build_exe.bat` (needs Python), which makes `dist\PhoneDeck.exe`. The exe keeps its settings in `%APPDATA%\PhoneDeck`.
 
-**Option B: double-click `Phone Deck.pyw`** (needs Python from python.org). The first time, it offers to install `aiohttp` and `pynput` for you. Settings stay next to the script, so an existing `deck.json` and `deck_key.txt` keep working.
+**Option B: double-click `Phone Deck.pyw`** (needs Python from python.org). The first time, it offers to install `aiohttp`, `pynput` and `psutil` for you. Settings stay next to the script, so an existing `deck.json` and `deck_key.txt` keep working.
 
 Then, in the window:
 - **Create desktop shortcut**, and/or tick **Start when Windows starts**.
@@ -35,6 +35,14 @@ Claude Code (running on this PC) can tell the phone when it finishes a task or n
 ```bash
 curl -X POST "http://127.0.0.1:8770/notify?kind=info&title=Render%20done" -d "video.mp4 is ready"
 ```
+
+## Stats tab
+
+The last tab on the phone shows the PC's CPU and GPU load and temperature, RAM, VRAM, disk and network, with live graphs. The PC only measures while a phone has the tab open.
+
+- CPU, RAM, disk and network come from `psutil`.
+- NVIDIA GPUs (load, temperature, VRAM, power, fan) come from `nvidia-smi`, which installs with the NVIDIA driver.
+- **CPU temperature on Windows** (and AMD/Intel GPU temperatures) needs [LibreHardwareMonitor](https://github.com/LibreHardwareMonitor/LibreHardwareMonitor): run it as administrator, then turn on **Options → Remote Web Server → Run** (port 8085). Phone Deck reads `http://127.0.0.1:8085/data.json`. Tick **Options → Run On Windows Startup** so it's always there. Without it, the CPU temp tile says "no sensor".
 
 ## Buttons you can feel
 

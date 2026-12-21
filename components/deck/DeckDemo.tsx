@@ -111,6 +111,40 @@ export function DeckDemo() {
     setTimeout(() => setToasts((t) => t.filter((x) => x.id !== id)), 2600);
   }, []);
 
+  // Pretend PC stats for the Stats tab, sent while the phone is showing it (like the real server).
+  const [watching, setWatching] = useState(false);
+  const sim = useRef({ cpu: 18, cput: 52, gpu: 35, gput: 58, ram: 41 });
+  useEffect(() => {
+    if (!watching) return;
+    const tick = () => {
+      const m = sim.current;
+      const drift = (v: number, lo: number, hi: number, step: number) =>
+        Math.max(lo, Math.min(hi, v + (Math.random() - 0.5) * step));
+      m.cpu = drift(m.cpu, 4, 92, 16);
+      m.cput = drift(m.cput * 0.8 + (40 + m.cpu * 0.45) * 0.2, 38, 88, 3);
+      m.gpu = drift(m.gpu, 2, 99, 20);
+      m.gput = drift(m.gput * 0.8 + (36 + m.gpu * 0.4) * 0.2, 34, 84, 3);
+      m.ram = drift(m.ram, 30, 70, 2);
+      frameRef.current?.contentWindow?.postMessage(
+        {
+          type: 'stats',
+          stats: {
+            cpu: { pct: Math.round(m.cpu), cores: 16, freq: 4.4, temp: m.cput, temp_src: 'Core (Tctl/Tdie)' },
+            gpu: { name: 'RTX 3070', pct: Math.round(m.gpu), temp: m.gput, mem_used: 3.4, mem_total: 8, power: 60 + m.gpu * 1.6, fan: 30 + m.gpu * 0.4 },
+            ram: { used: +((32 * m.ram) / 100).toFixed(1), total: 32, pct: Math.round(m.ram) },
+            disk: { label: 'C:', used: 612, total: 931, pct: 66 },
+            net: { down: Math.random() * 4e6, up: Math.random() * 3e5 },
+            uptime: 3 * 3600 + 1240,
+          },
+        },
+        '*'
+      );
+    };
+    tick();
+    const id = setInterval(tick, 1500);
+    return () => clearInterval(id);
+  }, [watching]);
+
   const sendDeck = useCallback(() => {
     frameRef.current?.contentWindow?.postMessage({ type: 'deck', deck: PUBLIC_DECK }, '*');
   }, []);
@@ -122,6 +156,7 @@ export function DeckDemo() {
       if (!frame || ev.source !== frame.contentWindow) return;
       const d = ev.data || {};
       if (d.type === 'ready') sendDeck();
+      if (d.type === 'view') setWatching(d.view === 'stats');
       if (d.type === 'press' && Array.isArray(d.press)) {
         const [pi, bi] = d.press;
         const b = DEMO_DECK[pi]?.buttons[bi];
