@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { DeckDemo } from '@/components/deck/DeckDemo';
 import { ThemeToggle } from '@/components/ThemeToggle';
 
-const REPO = 'https://github.com/sohangottipati/usohan.github.io/tree/main/deck/pc';
+const REPO = 'https://github.com/sohangottipati/phone-deck';
 
 const STACK = ['Python', 'aiohttp', 'WebSockets', 'pynput', 'vgamepad / ViGEmBus', 'cryptography', 'tkinter', 'PyInstaller', 'Vanilla JS (ES5)', 'DeviceMotion API'];
 
@@ -169,18 +169,25 @@ export default function DeckDemoPage() {
           </div>
           <div className={card}>
             <h3 className="mb-3 text-[17px] font-bold text-[var(--ink)]">Run it yourself</h3>
-            <ol className="mb-5 list-decimal space-y-1 pl-5 text-[15px] text-[var(--sub)] normal-case">
-              <li>Download the deck/pc folder and double-click Phone Deck.pyw (or build PhoneDeck.exe).</li>
+            <ol className="mb-5 list-decimal space-y-1 pl-5 text-[15px] text-[var(--sub)]">
+              <li>Download PhoneDeck.exe and double-click it.</li>
               <li>On the phone, open sohan.website/deck and enter the address and key from the window.</li>
               <li>Tap to go fullscreen.</li>
             </ol>
-            <a
-              href={REPO}
-              target="_blank"
-              rel="noopener"
-              className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[#04141a] transition-transform duration-150 ease-out hover:opacity-90 active:scale-[0.97]">
-              View on GitHub →
-            </a>
+            <div className="flex flex-wrap gap-2.5">
+              <Link
+                href="/deck/download"
+                className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-5 py-2.5 text-sm font-bold text-[#04141a] transition-transform duration-150 ease-out hover:opacity-90 active:scale-[0.97]">
+                Download for Windows →
+              </Link>
+              <a
+                href={REPO}
+                target="_blank"
+                rel="noopener"
+                className="inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-5 py-2.5 text-sm font-bold text-[var(--ink)] transition-[transform,border-color] duration-150 ease-out hover:border-[var(--accent)] active:scale-[0.97]">
+                View on GitHub
+              </a>
+            </div>
           </div>
         </section>
       </div>
